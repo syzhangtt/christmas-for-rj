@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EFE6">
+<title>To Ruijia · Merry Christmas</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --serif: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Songti SC', serif;
+    --ink: #5A4F47;
+    --ivory: #FFF8E7;
+    --gold: #E8CFA0;
+  }
+  * { box-sizing: border-box }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; -webkit-text-size-adjust: 100% }
+  body { background: #F4EFE6; color: var(--ink); font-family: var(--serif); -webkit-user-select: none; user-select: none }
+  button {
+    font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  button:focus-visible { outline: 1px dashed currentColor; outline-offset: 8px }
+  svg, canvas { display: block; pointer-events: none }
+  #scene, #paper, .grain { position: absolute; inset: 0; overflow: hidden }
+  #scene { isolation: isolate }
+  #paper {
+    background: radial-gradient(ellipse at 36% 24%, #fffcf59c, transparent 62%),
+                radial-gradient(ellipse at center, transparent 44%, #bb94631a 100%), #F4EFE6;
+    transition: opacity 1.6s ease-in-out;
+  }
+  .grain {
+    pointer-events: none; opacity: .23;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.64' d='M0 0h180v180H0z'/%3E%3C/svg%3E") repeat;
+  }
+  .corner {
+    position: absolute; width: min(29vw, 42vh, 480px); height: auto; pointer-events: none;
+    filter: drop-shadow(3px 7px 5px #5e462837);
+  }
+  #pineA { top: 0; left: 0 }
+  #pineB { bottom: 0; right: 0; transform: rotate(180deg) }
+  @media (max-aspect-ratio: 1/1) { .corner { width: min(51vw, 29vh) } }
+  #glints { position: absolute; inset: 0; pointer-events: none }
+  #glints svg { position: absolute; transform: translate(-50%,-50%) }
+  #letter {
+    position: absolute; top: 48%; left: 50%; width: min(80vw, 64vh, 552px);
+    transform: translate(-50%,-50%); transition: opacity .25s ease, transform .25s ease;
+    color: var(--ink);
+  }
+  .float { display: block; position: relative; animation: float 5.6s ease-in-out infinite }
+  .stationery {
+    display: block; position: relative; width: 100%; border-radius: 1.1% / 1.7%; background: #FAF7F2;
+    box-shadow: 0 1px 1px #705a3933, 0 4px 5px -2px #755a3833,
+                0 16px 25px -11px #8062414d, 0 32px 60px -20px #92693640;
+    transition: transform .4s ease;
+  }
+  .folds { width: 100%; height: auto }
+  #sprig, .seal { position: absolute; inset: 0; width: 100%; height: 100% }
+  #sprig { filter: drop-shadow(1px 2px 1px #543e2c45) }
+  .seal { filter: drop-shadow(0 2px 1px #60302048) drop-shadow(0 4px 4px #54280e30) }
+  .hint {
+    position: absolute; display: block; left: 0; width: 100%; top: calc(100% + clamp(28px, 5vh, 54px));
+    font-size: clamp(12px, 1.7vh, 15px); font-weight: 400; letter-spacing: .17em; text-align: center;
+    text-indent: .17em; animation: breathe 4.6s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateY(2px) } 50% { transform: translateY(-5px) } }
+  @keyframes breathe { 0%,100% { opacity: .42 } 50% { opacity: .68 } }
+  @media (hover: hover) { #letter:hover .stationery { transform: translateY(-3px) scale(1.012) } }
+  #letter:active .stationery { transform: scale(.989) }
+  #scene:not([data-step="1"]) #paper { opacity: 0; pointer-events: none }
+  #scene:not([data-step="1"]) #letter { opacity: 0; transform: translate(-50%,-50%) scale(.95) }
+
+  /* [ANCHOR: CSS_STEP2_3] */
+  @supports (height: 100dvh) { #scene { height: 100dvh } }
+  #scene { background: linear-gradient(#040811, #091120 48%, #121E30 78%) }
+  #paper { z-index: 1; will-change: opacity }
+  #letter { will-change: transform, opacity }
+  #land, #lights { position: absolute; inset: 0; width: 100%; height: 100% }
+  #lights { z-index: 2 }
+  #film {
+    position: absolute; z-index: 5; inset: 0; pointer-events: none; opacity: .042;
+    background-size: 154px 154px; mix-blend-mode: overlay;
+  }
+  [data-step="1"] #film { visibility: hidden }
+  @media (prefers-reduced-motion: reduce) {
+    .float, .hint { animation: none }
+    .hint { opacity: .62 }
+    #paper { transition-duration: .55s }
+  }
+  /* [ANCHOR: CSS_GIFT] */
+  #gift {
+    --box: min(14.4vh,27vw,154px);
+    position: absolute; z-index: 3; inset: 74% 0 0; width: 100%; height: 26%;
+    pointer-events: none; opacity: 0; transition: opacity .88s ease;
+  }
+  #gift.ready { opacity: 1; pointer-events: auto }
+  #gift:disabled { pointer-events: none; cursor: default }
+  #parcel {
+    position: absolute; left: 50%; bottom: 40%; width: var(--box); height: calc(var(--box) * .92857);
+    margin-left: calc(var(--box) * -.5); transform-origin: 50% 95%;
+  }
+  #gift:focus-visible { outline: none }
+  #gift:focus-visible #parcel { outline: 1px dashed #655648; outline-offset: 6px }
+  .box-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .box-ground, .lid-ground {
+    position: absolute; left: -14%; bottom: -2%; width: 132%; height: 16%;
+    background: radial-gradient(ellipse,#0a101bb3 5%,#0a132082 40%,transparent 70%);
+  }
+  .box-ground::before {
+    content: ""; position: absolute; inset: -55% -26% -30%;
+    background: radial-gradient(ellipse,#ffcf864d,transparent 69%); z-index: -1;
+  }
+  .lid-ground { left: 87%; opacity: 0; bottom: -4% }
+  #box, #lid { transform-origin: 50% 95% }
+  #lid { transform-origin: 50% 48%; filter: drop-shadow(0 2px 1.3px #45251755) }
+  #gift .hint {
+    top: 66%; font-size: clamp(12px,1.75vh,16px); color: #ece5d8;
+    letter-spacing: .14em; transition: opacity .24s;
+  }
+  #gift.ready:not(:disabled) #parcel { animation: nudge 4.6s 1.15s ease-in-out infinite }
+  @keyframes nudge {
+    0%,13%,100% { transform: rotate(0) }
+    3%,9% { transform: rotate(-4deg) }
+    6% { transform: rotate(4deg) }
+    11% { transform: rotate(2deg) }
+  }
+  [data-step="3"] #gift .hint { animation: none; opacity: 0 }
+  [data-step="3"] #box { animation: spring .62s ease both }
+  [data-step="3"] #lid { animation: pop 1.12s ease-in-out both }
+  [data-step="3"] .lid-ground { transition: opacity .3s .75s; opacity: .64 }
+  [data-step="3"] #inside { opacity: 1; transition: opacity .27s .12s }
+  @keyframes spring {
+    0%,100% { transform: none }
+    19.35% { transform: scale(1.08,.9) }
+    45% { transform: scale(.95,1.08) }
+    70% { transform: scale(1.025,.974) }
+  }
+  @keyframes pop {
+    0% { transform: none }
+    10.71% { transform: translateY(5.2%) scale(1.08,.9); animation-timing-function: cubic-bezier(.34,1.56,.64,1) }
+    48% { transform: translate(65%,-79%) rotate(22deg); animation-timing-function: cubic-bezier(.55,0,.86,.55) }
+    83% { transform: translate(99%,34%) rotate(14deg) }
+    91% { transform: translate(101%,27%) rotate(-5deg) }
+    100% { transform: translate(101%,35%) rotate(7deg) }
+  }
+  /* [POLISH C] 标题始终按最终尺寸排版，只改透明度，确保与粒子坐标重合。 */
+  #postcard, #signature {
+    position: absolute; z-index: 3; left: 50%; transform: translateX(-50%);
+    margin: 0; width: max-content; text-align: center; pointer-events: none;
+  }
+  #postcard {
+    top: 39.5%; transform: translate(-50%,-50%);
+    color: var(--ivory); text-shadow: 0 0 .65em #f2d09651;
+  }
+  #postcard::before {
+    content: ""; position: absolute; z-index: -1; inset: -14% -12%;
+    background: radial-gradient(ellipse,#09132180,transparent 71%);
+    opacity: 0; transition: opacity .88s 1.12s;
+  }
+  [data-step="3"] #postcard::before { opacity: 1 }
+  #greeting {
+    margin: 0; font-weight: 400; line-height: 1.14; white-space: nowrap;
+    font-size: min(9.65vw,7.7vh,88px); font-size: min(9.65vw,7.7dvh,88px);
+    letter-spacing: .031em; opacity: 0; text-shadow: 0 0 .28em #fac67652,0 0 .95em #f9c47232;
+  }
+  .title-text { display: inline-block; font-kerning: none; font-variant-ligatures: none }
+  .baseline { display: inline-block; vertical-align: baseline; width: 0; height: 0 }
+  .dedication {
+    display: flex; align-items: center; justify-content: center; margin-top: .33em;
+    color: #ecd4a7; font-style: italic; font-size: .80em; letter-spacing: .05em;
+  }
+  #greeting svg { width: 2.24em; margin: 0 .64em }
+  #greeting svg:last-child { transform: rotate(180deg) }
+  #poem {
+    color: rgba(255,248,236,.89); font-size: clamp(16px,min(4.8vw,2.58vh),26px);
+    font-size: clamp(16px,min(4.8vw,2.58dvh),26px); line-height: 1.83; font-style: italic;
+    letter-spacing: .102em; text-shadow: 0 0 .7em #fbe7b62e; margin: min(4.1vh,48px) 0 0;
+  }
+  #poem span { display: block; opacity: 0 }
+  #signature {
+    top: calc(100% + min(4.3vh,50px)); top: calc(100% + min(4.3dvh,50px)); opacity: 0;
+    color: rgba(236,229,216,.88); text-shadow: 0 1px 5px #040811,0 0 10px #edb97529;
+    font-size: clamp(12px,min(3.65vw,1.81vh),17px);
+    line-height: 1.2; font-style: italic; letter-spacing: .1em;
+  }
+  /* 字形在 2.03 秒落定，400ms 后显诗，末行落定 500ms 后显落款。 */
+  [data-step="3"] #poem span { animation: verse .90s 2.43s both }
+  [data-step="3"] #poem span:nth-child(2) { animation-delay: 2.75s }
+  [data-step="3"] #poem span:nth-child(3) { animation-delay: 3.07s }
+  [data-step="3"] #signature { animation: sign 1.28s 4.47s both }
+  @keyframes verse {
+    from { opacity: 0; transform: translateY(.36em) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes sign { from { opacity: 0 } to { opacity: 1 } }
+  @supports (height: 100dvh) {
+    #letter { width: min(80vw,64dvh,552px) }
+    #gift { --box: min(14.4dvh,27vw,154px) }
+    #poem { margin-top: min(4.1dvh,48px) }
+  }
+  @media (max-height: 550px) {
+    #greeting { font-size: min(9vw,7.24vh); font-size: min(9vw,7.24dvh) }
+    #poem { font-size: min(16px,3.65vh); font-size: min(16px,3.65dvh); line-height: 1.61 }
+    #gift { --lift: max(0px,calc(env(safe-area-inset-bottom,0px) + 23px - 10.4vh)) }
+    #parcel { bottom: calc(40% + var(--lift)); width: calc(var(--box) - var(--lift));
+      height: calc((var(--box) - var(--lift)) * .92857); margin-left: calc((var(--box) - var(--lift)) * -.5) }
+    #gift .hint { top: calc(63% - var(--lift)); font-size: 11px }
+    #signature { font-size: clamp(10px,3.2vh,12px) }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #gift.ready:not(:disabled) #parcel { animation: none }
+    [data-step="3"] #box, [data-step="3"] #lid,
+    [data-step="3"] #poem span, [data-step="3"] #signature { animation-duration: .24s; animation-delay: .2s }
+    #postcard::before { transition-delay: 0s }
+  }
+
+  /* [ANCHOR: CSS_AUDIO_TOGGLE] */
+  #sound {
+    position: absolute; z-index: 4; width: 46px; height: 46px;
+    right: max(10px, 2.25vw, env(safe-area-inset-right));
+    top: calc(env(safe-area-inset-top, 0px) + min(2vh, 16px));
+    display: grid; place-items: center; color: var(--ivory); opacity: 0; border-radius: 50%;
+    transition: opacity .95s .98s; pointer-events: none;
+  }
+  #sound svg { width: 23px; height: 23px }
+  @media (max-width: 480px) {
+    #sound { top: calc(env(safe-area-inset-top, 0px) + 3px); right: 4px }
+    #greeting svg { width: 2em; margin: 0 .56em }
+  }
+  #sound .slash { opacity: 0; transition: opacity .3s }
+  #sound[aria-pressed="true"] .slash { opacity: 1 }
+  #scene:not([data-step="1"]) #sound:enabled { opacity: .6; pointer-events: auto }
+  #scene:not([data-step="1"]) #sound:is(:focus-visible,:hover) { opacity: 1; transition-delay: 0s }
+</style>
+</head>
+<body>
+<main id="scene" data-step="1">
+  <div id="paper">
+    <canvas id="pineA" class="corner" aria-hidden="true"></canvas>
+    <canvas id="pineB" class="corner" aria-hidden="true"></canvas>
+    <div id="glints" aria-hidden="true"></div>
+    <button id="letter" type="button" aria-label="Open the letter to Ruijia">
+      <span class="float">
+        <span class="stationery">
+          <svg class="folds" viewBox="0 0 600 374" aria-hidden="true">
+            <defs>
+              <linearGradient id="sides" x2=".25" y2="1">
+                <stop stop-color="#F4EDE1"/><stop offset=".48" stop-color="#FAF7F2"/><stop offset="1" stop-color="#E6DFD3"/>
+              </linearGradient>
+              <linearGradient id="front" x2=".24" y2="1">
+                <stop stop-color="#E6DFD3"/><stop offset=".5" stop-color="#F7F2E9"/><stop offset="1" stop-color="#FAF7F2"/>
+              </linearGradient>
+              <linearGradient id="flap" x2=".2" y2="1">
+                <stop stop-color="#FFFCF6"/><stop offset=".82" stop-color="#FAF7F2"/><stop offset="1" stop-color="#F1E9DD"/>
+              </linearGradient>
+              <filter id="crease" x="-10%" width="120%" y="-10%" height="130%">
+                <feGaussianBlur stdDeviation="4"/>
+              </filter>
+              <path id="fold" d="M1 6Q1 1 7 1H593Q599 1 599 6L325 203Q300 220 275 203Z"/>
+            </defs>
+            <rect width="600" height="374" rx="7" fill="url(#sides)"/>
+            <path d="M4 367L265 163H335L596 367" fill="none" stroke="#b9a284" stroke-opacity=".46" stroke-width="4" filter="url(#crease)"/>
+            <path d="M1 369L271 164H329L599 369Q599 373 593 373H7Q1 373 1 369Z" fill="url(#front)" stroke="#fffdf5" stroke-width="2"/>
+            <use href="#fold" transform="translate(0 7)" fill="#836645" opacity=".21" filter="url(#crease)"/>
+            <use href="#fold" transform="translate(0 1.5)" fill="#cdbda8"/>
+            <use href="#fold" fill="url(#flap)" stroke="#fffef8" stroke-width="1.6"/>
+            <path d="M4 2L278 198Q300 214 322 198L596 2" stroke="#ebdfce" stroke-width="1.1" fill="none" opacity=".82"/>
+            <text x="300" y="304" text-anchor="middle" fill="#5A4F47" font-size="44" font-style="italic" letter-spacing="1.5">To Ruijia</text>
+          </svg>
+          <canvas id="sprig" aria-hidden="true"></canvas>
+          <svg class="seal" viewBox="0 0 600 374" aria-hidden="true">
+            <defs>
+              <linearGradient id="wax" x1=".18" y1="0" x2=".72" y2="1">
+                <stop stop-color="#d48270"/><stop offset=".16" stop-color="#b85851"/><stop offset=".47" stop-color="#A34848"/>
+                <stop offset=".86" stop-color="#923938"/><stop offset="1" stop-color="#702627"/>
+              </linearGradient>
+              <linearGradient id="press" x1=".4" y1="0" x2=".64" y2="1">
+                <stop stop-color="#78302e"/><stop offset=".22" stop-color="#993d3b"/><stop offset=".8" stop-color="#b5534d"/><stop offset="1" stop-color="#db8470"/>
+              </linearGradient>
+              <linearGradient id="leaf" x2=".38" y2="1">
+                <stop stop-color="#fff2ca"/><stop offset=".6" stop-color="#E8CFA0"/><stop offset="1" stop-color="#d9aa68"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(300 185) rotate(-6)">
+              <path fill="url(#wax)" stroke="#82302b" stroke-opacity=".37" d="M-4-53C7-55 13-49 23-47C34-46 42-35 44-28C47-21 54-17 52-4C50 6 56 13 49 22C43 28 45 36 33 41C26 45 17 54 7 53C-6 51-13 57-25 49C-33 44-45 42-47 29C-50 19-57 17-53 3C-51-5-56-16-48-25C-40-34-43-39-31-44C-23-47-17-52-4-53Z"/>
+              <path d="M-49-16Q-43-27-39-32M-33-40Q-15-51-2-50M10-49L25-44M-50 11Q-51 20-46 24" stroke="#f6af92" opacity=".54" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <circle r="44.5" fill="url(#press)" stroke="#8d342f" stroke-width="1.6"/>
+              <circle r="40.4" fill="url(#wax)" stroke="#d68068" stroke-width="1.5"/>
+              <circle r="36.8" fill="none" stroke="#e7b276" stroke-width=".95" opacity=".84"/>
+              <g fill="none" stroke="url(#leaf)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M0-13L-10-2L-4-3L-15 9L-7 8L-20 21Q0 18 20 21L7 8L15 9L4-3L10-2Z"/>
+                <path d="M0 20V27M-5 27H5"/>
+              </g>
+              <path d="M0-30L1.8-24L8-22L1.8-20L0-14L-1.8-20L-8-22L-1.8-24Z" fill="url(#leaf)"/>
+              <g fill="#f3d8a1"><circle cx="-17" cy="-12" r="1.5"/><circle cx="18" cy="-6" r="1.45"/><circle cx="-23" cy="4" r="1.3"/><circle cx="23" cy="9" r="1.2"/></g>
+            </g>
+          </svg>
+        </span>
+        <span class="hint">Tap to open</span>
+      </span>
+    </button>
+    <div class="grain"></div>
+  </div>
+  <!-- [ANCHOR: HTML_STEP2_3] -->
+  <canvas id="land" aria-hidden="true"></canvas>
+  <div id="film" aria-hidden="true"></div>
+  <canvas id="lights" aria-hidden="true"></canvas>
+  <!-- [ANCHOR: HTML_GIFT] -->
+  <button id="gift" type="button" disabled aria-label="Open your Christmas gift">
+    <span id="parcel">
+      <span class="box-ground"></span>
+      <span class="lid-ground"></span>
+      <!-- [POLISH B] 盒口、受光面和背光面留在盒身。缎带结、两端和纸签都随盖子移动。 -->
+      <svg class="box-art" id="box" viewBox="0 0 140 130" aria-hidden="true">
+        <defs>
+          <linearGradient id="card" x1=".12" y1="0" x2=".73" y2="1">
+            <stop stop-color="#fff7eb"/><stop offset=".45" stop-color="#F2EAE0"/><stop offset="1" stop-color="#D8CEBF"/>
+          </linearGradient>
+          <linearGradient id="edge" x1=".12" y1=".1" x2="1" y2=".5">
+            <stop stop-color="#cdbca8"/><stop offset=".62" stop-color="#b9a692"/><stop offset="1" stop-color="#d4c3b2"/>
+          </linearGradient>
+          <linearGradient id="ribbon">
+            <stop stop-color="#7C3232"/><stop offset=".17" stop-color="#A84D4D"/>
+            <stop offset=".38" stop-color="#b95f59"/><stop offset=".8" stop-color="#963f40"/><stop offset="1" stop-color="#7C3232"/>
+          </linearGradient>
+          <linearGradient id="lining" x2="0" y2="1">
+            <stop stop-color="#b0784b"/><stop offset=".35" stop-color="#ebba73"/><stop offset="1" stop-color="#ffedad"/>
+          </linearGradient>
+          <radialGradient id="magic">
+            <stop stop-color="#fffef8"/><stop offset=".36" stop-color="#ffe5a6"/><stop offset="1" stop-color="#F2D096" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path d="M14 69Q14 66 17 65L40 56L125 59V107Q125 111 122 112L98 122Q96 123 92 123L19 117Q14 117 14 112Z" fill="url(#edge)"/>
+        <path d="M14 69L97 74V120Q97 123 93 123L19 117Q14 117 14 112Z" fill="url(#card)"/>
+        <path d="M97 76V120M15 74V112Q15 116 19 116L92 122" fill="none" stroke="#fff9ec" stroke-width=".85" opacity=".55"/>
+        <path d="M48 71L59 72V120.3L48 119.4Z" fill="url(#ribbon)"/>
+        <path d="M49 72V119M57.6 73V120" stroke="#f4b598" stroke-width=".65" opacity=".78"/>
+        <path d="M108 68L113 66V115.7L108 117.8Z" fill="#833537"/>
+        <path d="M109 70V117" stroke="#d18673" stroke-width=".7"/>
+        <path d="M14 68L39 56Q41 55 45 55L123 59Q128 60 124 63L100 75Q97 76 92 76L16 70Q13 70 14 68" fill="#fff3d9"/>
+        <path d="M20 68L42 58L120 61L96 73Z" fill="url(#lining)"/>
+        <path d="M20 68L42 58V69.5Z" fill="#cf9c57"/>
+        <g id="inside" opacity="0">
+          <path d="M20 68L42 58L120 61L96 73Z" fill="#ffe49b"/>
+          <ellipse cx="68" cy="66" rx="64" ry="24" fill="url(#magic)"/>
+          <ellipse cx="68" cy="64" rx="83" ry="57" fill="url(#magic)" opacity=".57"/>
+          <ellipse cx="67" cy="64" rx="32" ry="12" fill="url(#magic)"/>
+        </g>
+      </svg>
+      <svg class="box-art" id="lid" viewBox="0 0 140 130" aria-hidden="true">
+        <defs>
+          <linearGradient id="bow" x1=".35" y1=".06" x2=".62" y2="1">
+            <stop stop-color="#863537"/><stop offset=".26" stop-color="#bf685d"/>
+            <stop offset=".48" stop-color="#A84D4D"/><stop offset=".82" stop-color="#7C3232"/><stop offset="1" stop-color="#632b31"/>
+          </linearGradient>
+          <linearGradient id="bowLight" x1="0" y1=".5" x2="1" y2=".2">
+            <stop stop-color="#863431"/><stop offset=".39" stop-color="#c57266"/>
+            <stop offset=".7" stop-color="#a64848"/><stop offset="1" stop-color="#7c3232"/>
+          </linearGradient>
+        </defs>
+        <path d="M10 56Q10 53 14 52L39 41Q42 40 46 40L125 45Q129 45 129 49V60Q129 63 126 64L100 77Q98 78 93 78L14 72Q10 72 10 68Z" fill="url(#edge)"/>
+        <path d="M10 55L99 61V75Q99 78 94 78L14 72Q10 72 10 68Z" fill="url(#card)"/>
+        <path d="M11 54L39 41Q42 40 46 40L125 45Q130 45 127 48L100 61Q98 62 94 62L13 56Q10 56 11 54" fill="#fbf1df"/>
+        <path d="M13 56L96 62L127 48M98 62V76" stroke="#fffdf4" stroke-width="1" fill="none" opacity=".69"/>
+        <path d="M24 49L30 46L114 53V70L108 73V56Z" fill="url(#bow)"/>
+        <path d="M48 59L76 42L87 43L59 60V75.4L48 74.6Z" fill="url(#ribbon)"/>
+        <path d="M49.2 74.7V59L77 42M57.6 75V60L85.8 43" fill="none" stroke="#f5c9ae" stroke-width=".62" opacity=".75"/>
+        <ellipse cx="66" cy="50" rx="34" ry="4.5" fill="#703329" opacity=".14"/>
+        <g stroke-linejoin="round" stroke-linecap="round">
+          <path d="M65 47C57 56 39 50 35 60Q31 69 24 71L32 72L34 77Q43 71 43 62C45 55 62 61 69 50Z" fill="url(#bowLight)"/>
+          <path d="M67 47C80 40 84 56 96 54Q100 60 109 60L105 54L109 50C91 52 82 35 67 47Z" fill="url(#bow)"/>
+          <path d="M26 71Q33 68 36 60C41 51 57 56 63 50M71 46C87 42 91 54 106 51" stroke="#efb49c" stroke-width=".9" fill="none"/>
+          <path d="M65 50C44 50 22 41 31 29C36 23 55 28 65 48ZM68 48C80 26 99 28 102 34C106 44 83 52 68 48" fill="#67282f"/>
+          <path d="M65 49C53 20 34 17 30 29C27 38 36 43 51 46C36 39 34 33 39 31C46 27 56 44 61 51Z" fill="url(#bowLight)"/>
+          <path d="M67 46C80 17 100 13 103 29C106 44 91 48 76 49C86 45 99 33 93 28C87 24 78 40 73 49Z" fill="url(#bow)"/>
+          <path d="M32 29C39 17 56 32 62 45M71 43C82 24 95 15 101 26M41 44L60 50M79 49Q93 46 98 40" stroke="#efb194" stroke-width=".91" fill="none"/>
+          <path d="M65 48Q85 46 83 64Q78 67 74 58Q72 52 66 49" fill="none" stroke="#b4894b" stroke-width="1"/>
+          <g transform="rotate(-19 82 62)">
+            <path d="M76 65L80 60H85L89 65V80Q89 81 87 81H77Q76 81 76 79Z" fill="#fff6e3" stroke="#cdb995" stroke-width=".9"/>
+            <circle cx="82.5" cy="63.8" r="1.2" fill="#a97c49"/>
+            <path d="M82.5 68Q83 72 86 73Q83 73 82.5 77Q82 73 79 73Q82 72 82.5 68" fill="#bd9453"/>
+          </g>
+          <path d="M59 45Q61 41 69 41Q73 41 74 48Q75 54 66 55Q60 56 59 45" fill="url(#bowLight)"/>
+          <path d="M61 44Q66 41 70 43" stroke="#f0ae92" fill="none" stroke-width="1"/>
+        </g>
+      </svg>
+    </span>
+    <span class="hint">Tap the gift</span>
+  </button>
+  <div id="postcard" aria-hidden="true">
+    <h1 id="greeting"><span id="firstLine" class="title-text">Merry Christmas,<i class="baseline" aria-hidden="true"></i></span>
+      <span class="dedication">
+        <svg viewBox="0 0 64 14" aria-hidden="true"><path id="ornament" d="M0 7L46 6.5V7.5ZM57 0Q57 7 64 7Q57 7 57 14Q57 7 50 7Q57 7 57 0" fill="#E8CFA0"/></svg>
+        <span id="loveLine" class="title-text">My Love<i class="baseline" aria-hidden="true"></i></span>
+        <svg viewBox="0 0 64 14" aria-hidden="true"><use href="#ornament"/></svg>
+      </span>
+    </h1>
+    <p id="poem"><span>In winter snow</span>
+      <span>a pretty girl</span>
+      <span>smiles faintly</span></p>
+    <p id="signature" aria-hidden="true">Yours, through every winter</p>
+  </div>
+  <!-- [ANCHOR: HTML_AUDIO_TOGGLE] -->
+  <audio id="bgm" src="./bgm.mp4" loop preload="auto" playsinline></audio>
+  <button id="sound" type="button" aria-label="Mute sound" aria-pressed="false" disabled>
+    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M10 20V8L22 5V17M10 11L22 8"/>
+      <g transform="rotate(-19 7 21)"><ellipse cx="7" cy="21" rx="3.1" ry="2.2"/></g>
+      <g transform="rotate(-19 19 18)"><ellipse cx="19" cy="18" rx="3.1" ry="2.2"/></g>
+      <path class="slash" d="M4 3L25 25"/>
+    </svg>
+  </button>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const scene = $('scene'), paper = $('paper'), letter = $('letter');
+  const TAU = 2 * Math.PI;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function seeded(seed) {
+    return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  }
+
+  // 静态插画只在尺寸变化时绘制。以枝条的局部坐标排松针、点浆果。
+  function stationeryArt() {
+    const random = seeded(1224);
+    function paint(id, w, h, draw) {
+      const el = $(id), s = Math.ceil(el.clientWidth * (devicePixelRatio || 1)) / w;
+      if (!s) return;
+      el.width = Math.round(w*s);
+      el.height = Math.round(h*s);
+      const c = el.getContext('2d');
+      c.scale(s,s);
+      c.lineCap = 'round';
+      function twig(x,y,angle,length,width) {
+        c.save();
+        c.translate(x,y);
+        c.rotate(angle * Math.PI/180);
+        c.strokeStyle = '#81614b';
+        c.lineWidth = width * .085;
+        c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(length*.6,3,length,0); c.stroke();
+        const greens = ['#425e51','#516852','#71816a','#385344','#607960','#8c9673','#4e6554'];
+        for (let i=0; i<length/1.7; i++) {
+          const t = i*1.7/length;
+          for (const side of [-1,1]) {
+            const x0 = t*length, n = width*(.44+random()*.73)*(1-.32*t);
+            const x1 = x0 + n*(.4+t*.93), y1 = n*side*(1-.78*t);
+            c.fillStyle = greens[Math.floor(random()*greens.length)];
+            c.globalAlpha = .7+random()*.3;
+            c.beginPath(); c.moveTo(x0,1);
+            c.quadraticCurveTo(x0+n*.23,y1*.58,x1,y1);
+            c.quadraticCurveTo(x0+n*.25+width*.15,y1*.51,x0,1);
+            c.fill();
+          }
+        }
+        c.restore();
+      }
+      function berries(x,y,r) {
+        for (const [a,b,k] of [[-1.1,-.24,.85],[.57,-.75,.96],[.04,.86,1]]) {
+          const u=x+a*r, v=y+b*r, size=k*r;
+          const fill=c.createRadialGradient(u-size*.32,v-size*.44,0,u,v,size);
+          fill.addColorStop(0,'#df8a6e'); fill.addColorStop(.32,'#b44f45'); fill.addColorStop(1,'#782f2a');
+          c.fillStyle=fill; c.beginPath(); c.arc(u,v,size,0,TAU); c.fill();
+          c.fillStyle='#fff2d4aa'; c.beginPath(); c.arc(u-size*.34,v-size*.42,size*.13,0,TAU); c.fill();
+        }
+      }
+      draw(twig,berries);
+    }
+    for (const id of ['pineA','pineB']) {
+      paint(id,400,340,(twig,berries)=>{
+        if (id==='pineA') {
+          twig(-30,10,16,276,35); twig(42,33,61,172,31); twig(0,-20,4,329,31);
+          twig(102,46,35,161,30); twig(-10,27,77,228,34); twig(21,29,37,181,32);
+          twig(115,-4,20,199,26); twig(5,15,14,151,25);
+          berries(152,55,11); berries(39,124,12);
+        } else {
+          twig(23,-18,58,201,34); twig(-9,8,8,313,29); twig(0,31,26,201,34);
+          twig(-25,14,72,221,36); twig(108,17,24,165,29); twig(18,6,36,143,31);
+          twig(15,75,55,118,28); berries(99,95,12); berries(198,34,10);
+        }
+      });
+    }
+    paint('sprig',600,374,(twig,berries)=>{
+      twig(322,165,-52,85,16); twig(327,163,-16,106,17);
+      twig(323,170,-35,126,19); twig(324,159,-6,69,13);
+      berries(362,129,8);
+    });
+  }
+
+  function scatterGold() {
+    const random=seeded(25);
+    const motifs = [
+      '<path fill="#bc9250" d="M12 0Q13 11 21 12Q13 13 12 24Q11 13 3 12Q11 11 12 0"/>',
+      '<g fill="none" stroke="#b99454" stroke-width=".87" stroke-linecap="round">'+
+        [0,60,120,180,240,300].map(a=>'<path transform="rotate('+a+' 12 12)" d="M12 12V1M9 4L12 7L15 4M10 2L12 4L14 2"/>').join('')+'</g>',
+      '<circle cx="12" cy="12" r="10" fill="#ba9358"/>'
+    ];
+    const pieces=[[25,24,0,15],[71,16,1,29],[86,30,0,19],[13,58,1,27],
+      [78,74,0,16],[20,83,0,20],[37,14,0,8],[62,84,1,22],[91,51,0,10],[11,36,0,9]];
+    for(let i=0;i<56;i++) {
+      const x=random()*100, y=random()*100, s=1+random()*3.2;
+      if (Math.abs(x-50)>17 || y<58 || y>81) pieces.push([x,y,2,s]);
+    }
+    $('glints').innerHTML=pieces.map(([x,y,m,s])=>
+      '<svg viewBox="0 0 24 24" style="left:'+x+'%;top:'+y+'%;width:clamp('+s*.68+'px,'+s*.1+'vmin,'+s+'px);opacity:'+
+      (.36+random()*.42)+'">'+motifs[m]+'</svg>').join('');
+  }
+  stationeryArt();
+  scatterGold();
+
+  let state = 1, isTransitioning = false;
+  const hooks = {};
+  function setStep(n) {
+    state = n;
+    scene.dataset.step = String(n);
+  }
+  letter.addEventListener('click', () => {
+    if (isTransitioning || state !== 1) return;
+    isTransitioning = true;
+    const rect = letter.querySelector('.stationery').getBoundingClientRect();
+    if (hooks.audio) hooks.audio();
+    if (hooks.night) {
+      letter.disabled = true;
+      setStep(2);
+      hooks.night(rect);
+    } else {
+      // 独立预览信封时也保留轻微回应。
+      letter.animate([{opacity:1},{opacity:.63},{opacity:1}], {duration:500});
+      setTimeout(()=>{ isTransitioning=false },500);
+    }
+  });
+  let resizeId;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeId);
+    resizeId=requestAnimationFrame(()=>{
+      if (state === 1) stationeryArt();
+      else hooks.resize();
+    });
+  });
+
+  // [ANCHOR: JS_PARTICLE_ENGINE]
+  // 将静态画布保留在内存，避免大量松针路径和离屏纹理占用动态画布的显存。
+  const staticContext=canvas=>canvas.getContext('2d',{willReadFrequently:true});
+  const land=staticContext($('land')), ctx=$('lights').getContext('2d');
+  const clamp = t => Math.min(1,Math.max(0,t));
+  const easeInOutCubic = t => t<.5 ? 4*t*t*t : 1-4*(1-t)**3;
+  const mix = (a,b,t) => a+(b-a)*t;
+  const colors = ['#FFF8E7','#EBD5AC','#8FA89B','#F7D794'];
+  let W,H,unit, startTime, frameId, letterBox;
+  let particles=[], snow=[], palette=[], revealTime=Infinity;
+  const morphDuration = reduceMotion.matches ? .6 : 1.9;
+
+  function glow(c,x,y,rx,ry,color) {
+    c.save(); c.translate(x,y); c.scale(rx,ry);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,color); g.addColorStop(1,color.slice(0,7)+'00');
+    c.fillStyle=g; c.fillRect(-1,-1,2,2);
+    c.restore();
+  }
+  function sparkle(c,x,y,r,ink) {
+    c.beginPath();
+    c.moveTo(x,y-r); c.quadraticCurveTo(x,y,x+r*.73,y);
+    c.quadraticCurveTo(x,y,x,y+r); c.quadraticCurveTo(x,y,x-r*.73,y);
+    c.quadraticCurveTo(x,y,x,y-r); c.fillStyle=ink; c.fill();
+  }
+
+  // [UPGRADE B] 颗粒平铺在夜景最上层，整块纹理只生成一次。
+  function filmGrain() {
+    const tile=document.createElement('canvas'), n=192, rand=seeded(1025);
+    tile.width=tile.height=n;
+    const c=tile.getContext('2d'), pixels=c.createImageData(n,n);
+    for (let i=0;i<pixels.data.length;i+=4) {
+      const v=255*rand();
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v;
+      pixels.data[i+3]=255;
+    }
+    c.putImageData(pixels,0,0);
+    $('film').style.backgroundImage='url('+tile.toDataURL()+')';
+  }
+  let stars=[], motes=[], ice=[], meteor=null, nextMeteor=14+Math.random()*8;
+  // 三层松林分别在不同分辨率上绘制，远景放大后透出薄雾。
+  function forest(rand) {
+    const sheet=document.createElement('canvas'), c=staticContext(sheet);
+    const u=unit, dpr=land.canvas.width/W;
+    function pine(x,y,h,k) {
+      c.save(); c.translate(x,y-h); c.scale(h,h);
+      c.rotate((rand()-.5)*.078);
+      c.fillRect(-.008,.036,.016,1.02);
+      const width=.14+.112*rand(), rows=9+5*k;
+      const tint=c.fillStyle, lit=k===2?'#aac2d245':'#d3e6f024';
+      for (let i=0;i<rows;i++) {
+        const t=i/rows;
+        for (const sign of [-1,1]) {
+          const y0=t*.92+rand()*.028;
+          const len=(.05+.95*t**.82)*width*(.65+rand()*.53);
+          const fall=.048+len*(.46+rand()*.38);
+          const side=sign*len, tips=4+3*k;
+          c.fillStyle=tint; c.beginPath(); c.moveTo(-sign*.006,y0);
+          for(let j=1;j<=tips;j++) {
+            const f=j/tips;
+            c.lineTo(side*f,y0+fall*(f*(1.59-.67*f)+rand()*.145));
+            c.lineTo(side*f*.94,y0+fall*(f*(1.59-.67*f)-.07));
+          }
+          for(let j=tips;j>=1;j--) {
+            const f=j/tips;
+            c.lineTo(side*f,y0+fall*(.68+f*.42+rand()*.31));
+            c.lineTo(side*(f-.06),y0+fall*(.59+f*.41));
+          }
+          c.lineTo(0,y0+fall*.74); c.fill();
+          if(k && rand()<.56 && (x-W/2)*sign<0) {
+            c.fillStyle=lit; c.beginPath(); c.moveTo(0,y0);
+            c.quadraticCurveTo(side*.55,y0+fall*.81,side,y0+fall*.98);
+            c.quadraticCurveTo(side*.47,y0+fall*.84,0,y0+fall*.39);
+            c.fill();
+          }
+        }
+      }
+      c.restore();
+    }
+    for (let k=0;k<3;k++) {
+      const s=[.41,.83,Math.min(dpr,1.65)][k];
+      sheet.width=Math.ceil(W*s); sheet.height=Math.ceil(H*.88*s);
+      c.setTransform(s,0,0,s,0,0);
+      const edge=x=>Math.abs(x/W*2-1);
+      const ridge=x=>H*(.734+.027*k-(.111-.023*k)*edge(x)**1.34+
+        .014*Math.cos(8*x/W+2.9*k)+.006*Math.sin(20*x/W+k));
+      c.fillStyle=['#516783','#344962','#1c3047'][k];
+      c.beginPath(); c.moveTo(0,H);
+      for(let x=0;x<W+5;x+=4) c.lineTo(x,ridge(x));
+      c.lineTo(W,H); c.fill();
+      for (let x=-5;x<W+15;) {
+        const h=u*(.014+rand()*.043+k*.013)*(.25+edge(x)*1.28)*(1+k*.45);
+        pine(x,ridge(x)+h*.17,h,k);
+        x+=Math.max(2.4,h*(.12+.2*rand()));
+      }
+      if (k===2) {
+        for (const sign of [-1,1]) {
+          for(const [offset,height] of [[.159,.15],[.105,.205],[.05,.281],[-.022,.322]]) {
+            const x=(sign<0?0:W)-sign*(offset+(rand()-.5)*.03)*u;
+            c.fillStyle=rand()<.5?'#1a2c42':'#21354d';
+            pine(x,H*.772,height*u*(.86+.25*rand()),k);
+          }
+        }
+      }
+      land.globalAlpha=[.53,.8,.95][k];
+      land.drawImage(sheet,0,0,W,H*.88);
+      land.globalAlpha=1;
+      const fog=land.createLinearGradient(0,H*(.53+.04*k),0,H*.795);
+      fog.addColorStop(0,'#8daac500');
+      fog.addColorStop(.76,k===2?'#94aeca1b':'#637e9e32');
+      fog.addColorStop(1,'#acc5dc57');
+      land.fillStyle=fog; land.fillRect(0,H*.51,W,H*.3);
+    }
+    sheet.width=sheet.height=1;
+  }
+
+  // 星雾、针尖星、森林和雪面在屏幕尺寸变化时才重新生成。
+  function landscape() {
+    const rand=seeded(1225), u=unit;
+    const sky=land.createLinearGradient(0,0,0,H*.756);
+    sky.addColorStop(0,'#040811'); sky.addColorStop(.60,'#091120'); sky.addColorStop(1,'#121E30');
+    land.fillStyle=sky; land.fillRect(0,0,W,H);
+    land.save();
+    land.translate(W*.52,H*.36);
+    land.rotate(-Math.atan2(H*.42,W));
+    const band=Math.hypot(W,H*.48);
+    glow(land,0,0,band*.87,u*.31,'#89a7cd0e');
+    glow(land,band*.23,0,band*.37,u*.165,'#ced3e307');
+    for(let i=0;i<55;i++) {
+      const x=(rand()-.5)*band, y=(rand()+rand()-1)*u*.239;
+      glow(land,x,y,rand()*u*.18+9,rand()*u*.074+6,'#bed4e604');
+    }
+    land.restore();
+    glow(land,W*.52,H*.71,W*.77,H*.23,'#87a5be20');
+    glow(land,W*.8,H*.17,u*.25,u*.228,'#abc3de08');
+    for (let i=0;i<Math.min(1380,W*H/1170);i++) {
+      const x=rand()*W,y=rand()*H*.733;
+      land.globalAlpha=(.2+rand()*.71)*(y>H*.6?.59:1);
+      land.beginPath(); land.arc(x,y,.25+rand()*.27,0,TAU);
+      land.fillStyle=i%4===0?'#f7dcb2':'#d7e6f7'; land.fill();
+    }
+    land.globalAlpha=1;
+    stars=Array.from({length:Math.min(102,Math.round(21+W*H/16400))},(_,i)=>({
+      x:rand()*W, y:rand()*H*.62, r:.55+rand()*.54, bright:i%10===2,
+      phase:TAU*rand(), rate:.42+rand()*.94, gold:i%4===0
+    }));
+    forest(rand);
+    // [POLISH A] 冷月只勾亮坡脊，暖色留给树下和礼物周围。
+    function slope(start,a,b,end,top,mid,bottom) {
+      const g=land.createLinearGradient(0,H*Math.min(start,a,b,end),0,H);
+      g.addColorStop(0,top); g.addColorStop(.42,mid); g.addColorStop(1,bottom);
+      land.beginPath(); land.moveTo(0,start*H);
+      land.bezierCurveTo(.31*W,a*H,.7*W,b*H,W,end*H);
+      land.lineWidth=1.55; land.strokeStyle='rgba(160,186,214,.15)'; land.stroke();
+      land.lineTo(W,H); land.lineTo(0,H); land.fillStyle=g; land.fill();
+    }
+    slope(.709,.743,.834,.718,'#152033','#131e2e','#111A27');
+    for(const x of [0,W]) glow(land,x,H*.711,W*.38,H*.048,'#91afcc10');
+    slope(.746,.82,.716,.743,'#192639','#152133','#111b29');
+    slope(.812,.747,.727,.81,'#1e2e43','#182437','#121c2c');
+    glow(land,W*.53,H*.773,W*.48,H*.058,'#aec5df0b');
+    slope(.822,.795,.896,.79,'#1C293B','#182436','#111A27');
+    glow(land,W*.23,H*.844,W*.42,H*.079,'#a1bdd50a');
+    glow(land,W*.71,H*.968,W*.68,H*.15,'#0f172121');
+    for (let i=0;i<W*H/470;i++) {
+      const x=rand()*W, y=H*(.782+rand()*.222);
+      land.fillStyle=rand()<.43?'#12202f46':'#c6ddf839';
+      land.beginPath(); land.ellipse(x,y,.2+rand()*.68,.14+rand()*.32,-.13,0,TAU); land.fill();
+    }
+    // 暗角只烘进静态背景，树下和礼盒的反光仍然独立绘制。
+    land.save();
+    land.scale(W,H);
+    const vignette=land.createRadialGradient(.5,.46,.22,.5,.46,.73);
+    vignette.addColorStop(0,'#02061100'); vignette.addColorStop(.56,'#02061119');
+    vignette.addColorStop(1,'#01040d6b');
+    land.fillStyle=vignette; land.fillRect(0,0,1,1); land.restore();
+    ice=Array.from({length:Math.min(78,Math.round(10+W*H/16800))},()=>({
+      x:rand()*W,y:H*(.788+rand()*.21),phase:rand()*TAU,r:.72+rand()*1.61
+    }));
+    motes=Array.from({length:Math.min(152,Math.round(16+W*H/10300))},(_,i)=>({
+      x:W*((i%2?.62:.02)+rand()*.36),y:H*(.06+.57*rand()),
+      phase:rand()*TAU,size:.56+rand()*.72
+    }));
+  }
+  // 连续慢帧时仅精简动态微尘的绘制，保留全部粒子、背景分辨率及交互。
+  let compact=false, measureFrom=0, measuredFrames=0;
+  function fitCanvas(c,dpr) {
+    c.canvas.width=Math.round(W*dpr);
+    c.canvas.height=Math.round(H*dpr);
+    c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
+  }
+  function frameBudget(now,elapsed) {
+    if (compact || reduceMotion.matches || elapsed<2.25) return;
+    if (!measureFrom || now-measureFrom>2300) { measureFrom=now; measuredFrames=0; return }
+    measuredFrames++;
+    if (now-measureFrom<1450) return;
+    if (1000*measuredFrames/(now-measureFrom)<48) {
+      compact=true;
+      if (devicePixelRatio>1.5) fitCanvas(ctx,1.5);
+    }
+    measureFrom=0;
+  }
+  function resizeNight() {
+    W=scene.clientWidth; H=scene.clientHeight;
+    if (!W || !H) return;
+    unit=Math.min(H,W*1.94);
+    const dpr=Math.min(window.devicePixelRatio||1,3);
+    measureFrom=0; compact=false;
+    fitCanvas(ctx,dpr); fitCanvas(land,dpr);
+    landscape();
+    const rand=seeded(2412);
+    snow=Array.from({length:Math.min(227,Math.round(47+W*H/5800))},(_,i)=>{
+      const layer=i%17===0?2:i%3===0?1:0;
+      return {layer,x:rand()*W,y:rand()*H,phase:rand()*TAU,
+        r:[.28,.75,1.95][layer]+rand()*[.46,.59,1.9][layer],
+        speed:[5,12,21][layer]+rand()*(6+5*layer), drift:7+layer*8+rand()*5,
+        alpha:[.27,.54,.24][layer]+rand()*.28};
+    });
+    if (hooks.layout) hooks.layout();
+  }
+  hooks.resize=()=>{
+    resizeNight();
+    if (particles.length!==particleCount()) seedLights();
+    refresh();
+  };
+
+  // 预烘焙点光源，避免每帧重复创建渐变及阴影。
+  const atlas=document.createElement('canvas');
+  function lightSprite(color,index,soft=false) {
+    const x=index%16*64, y=Math.floor(index/16)*64;
+    const c=atlas.getContext('2d');
+    const g=c.createRadialGradient(x+32,y+32,0,x+32,y+32,32);
+    g.addColorStop(0,color);
+    if (soft) {
+      g.addColorStop(.19,color+'a1'); g.addColorStop(.37,color+'28');
+    } else {
+      g.addColorStop(.17,color); g.addColorStop(.19,color+'90'); g.addColorStop(.25,color+'45');
+    }
+    g.addColorStop(.61,color+'10'); g.addColorStop(1,color+'00');
+    c.fillStyle=g; c.fillRect(x,y,64,64);
+    return index;
+  }
+  // 把米白与火漆红的中间色也缓存起来，过渡时每粒只需绘制一次。
+  function prepareLights() {
+    if (palette.length) return;
+    atlas.width=16*64; atlas.height=9*64;
+    colors.forEach((color,i)=>{ lightSprite(color,i); lightSprite(color,132+i,true) });
+    lightSprite('#F2D096',136); // 原有的礼盒星光
+    // 少量重点星用一张缓存贴图叠加紧凑光晕与尖芒。
+    const star=atlas.getContext('2d');
+    star.save(); star.translate(9*64+32,8*64+32);
+    glow(star,0,0,29,29,'#ffb14f76');
+    glow(star,0,0,13,13,'#ffe7b2df');
+    fineStar(star,26,'#fff4ce'); star.restore();
+    let next=colors.length;
+    const channels=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+    const from=['#FAF7F2','#A34848'].map(channels);
+    palette=Array.from({length:17},(_,step)=>from.map(source=>
+      colors.map((color,index)=>{
+        if (step===16) return index;
+        const tint=channels(color).map((v,k)=>Math.round(mix(source[k],v,step/16)).toString(16).padStart(2,'0'));
+        return lightSprite('#'+tint.join(''),next++);
+      })
+    ));
+  }
+  if (window.requestIdleCallback) window.requestIdleCallback(prepareLights);
+  function light(x,y,r,index,alpha) {
+    ctx.globalAlpha=clamp(alpha);
+    const s=r*5.5;
+    ctx.drawImage(atlas,index%16*64,Math.floor(index/16)*64,64,64,x-s,y-s,2*s,2*s);
+  }
+  // [UPGRADE A] 在旧的信封采样上补入星尘，分布保持 65% 枝叶、15% 灯、20% 螺旋。
+  const cores=['#fffbed','#ffe3ab','#d3e0d4','#ffda8e'];
+  const smallScreen=()=>Math.min(W,H)<600;
+  const particleCount=()=>smallScreen()?1780:3360;
+  function seedLights(rect) {
+    if (rect) letterBox={x:rect.x/W,y:rect.y/H,w:rect.width/W,h:rect.height/H};
+    const rand=seeded(2512), count=particleCount(), original=smallScreen()?780:980;
+    const aspect=letterBox.w*W/(letterBox.h*H);
+    const cols=Math.round(Math.sqrt(original*aspect)), rows=Math.ceil(original/cols);
+    particles=Array.from({length:count},(_,i)=>{
+      const x=(i%cols+rand())/cols-.5, y=(Math.floor((i%original)/cols)+rand())/rows-.5;
+      const wax=Math.hypot(x,y/aspect)<.091;
+      const type=i%20, dust=type<13, spiral=type>=16;
+      const a=rand(), tone=spiral ? (a<.78?1:0) : dust ? (a<.38?2:a<.69?0:1) : (a<.7?3:1);
+      const jitter=()=>rand()+rand()+rand()-1.5;
+      const phase=rand()*TAU;
+      // 两缕金尘交替绕行。半径和高度的轻微偏移让灯带有丝绸般的厚度。
+      if (spiral) {
+        const strand=i%2;
+        const h=(Math.floor(i/20)*2+Math.floor((type-16)/2)+rand())/(count/10);
+        return {x,y,wax,tone,phase,travel:rand(),extra:i>=original,spiral,
+          t:.065+h*.90+jitter()*.007, theta:h*TAU*2.52+strand*Math.PI+jitter()*.022,
+          radius:.052+h*1.028+jitter()*.014, size:.30+.45*rand()**.48};
+      }
+      // 六层枝梢先舒展再收拢。波峰与枝条方位略微错开，旋转时保留不规则树缘。
+      const h=.032+.965*rand()**.665, theta=rand()*TAU;
+      const branch=Math.sin(theta*9+h*13)*.009+Math.sin(theta*5-h*16)*.007;
+      const layer=TAU*(6*(h+branch*.64)+.10);
+      const skirt=.735+.265*(.5+.5*Math.cos(layer+.44*Math.sin(layer)))**.83;
+      const reach=(dust ? .22+.81*rand()**.43 : .67+.35*rand());
+      const radius=h**1.07*skirt*reach*(1+branch*3.2);
+      return {x,y,wax,tone,phase,travel:rand(),extra:i>=original,spiral,dust,theta,radius,
+        t:h+branch+.028*h*(reach-.72), size:dust?.35+.55*rand()**.38:.72+.18*rand(),
+        pulse:.76+1.17*rand(), flash:!dust && rand()<.60};
+    });
+    // 对灯带分前后两次绘制，树身的微尘遮掩远侧光带。
+    ribbons=particles.filter(p=>p.spiral);
+    branches=particles.filter(p=>!p.spiral);
+  }
+  let branches=[], ribbons=[];
+  const heart=document.createElement('canvas');
+  function treeMist() {
+    if (heart.width===512) return;
+    heart.width=512; heart.height=640;
+    const c=heart.getContext('2d');
+    for(let k=1;k<=6;k++) {
+      const h=k/6, r=247*h**.94;
+      glow(c,256,22+545*h,r,57+47*h,'#b3d1a81a');
+      glow(c,256,19+541*h,r*.73,68+41*h,'#f4d5961b');
+      glow(c,256,20+541*h,r*.31,84,'#ffc67811');
+    }
+    glow(c,256,587,254,51,'#f7a94c3e');
+    glow(c,256,580,228,29,'#ffcf7a76');
+    glow(c,256,585,143,13,'#ffe9b190');
+  }
+  function fineStar(c,r,color) {
+    const a=r*.074, b=r*.80;
+    c.beginPath(); c.moveTo(0,-r);
+    c.lineTo(a,-a); c.lineTo(b,0); c.lineTo(a,a);
+    c.lineTo(0,r); c.lineTo(-a,a); c.lineTo(-b,0); c.lineTo(-a,-a);
+    c.closePath(); c.fillStyle=color; c.fill();
+  }
+  function topStar(x,y,r,fade,time) {
+    ctx.save(); ctx.translate(x,y);
+    ctx.globalAlpha=fade;
+    glow(ctx,0,0,r*2.37,r*2.37,'#f0b35431');
+    glow(ctx,0,0,r*1.16,r*1.16,'#ffc45a5b');
+    glow(ctx,0,0,r*.50,r*.50,'#ffe190bd');
+    for (let j=0;j<8;j++) {
+      const a=j*TAU/8+time*.115, orbit=r*(.62+.084*j);
+      light(Math.cos(a)*orbit,Math.sin(a)*orbit*.77,.48+.22*Math.cos(j*6.9+time),1,fade*.81);
+    }
+    ctx.globalAlpha=fade;
+    ctx.save(); ctx.rotate(Math.PI*.25); fineStar(ctx,r*.49,'#ffe5ab96'); ctx.restore();
+    fineStar(ctx,r*1.27,'#fff5d4');
+    ctx.beginPath(); ctx.arc(0,0,r*.116,0,TAU); ctx.fillStyle='#fffcef'; ctx.fill();
+    ctx.restore();
+  }
+
+  // 把每条螺线的向光面合成一次描边，短虚线只留下金沙般的细点。
+  function goldThread(cx,top,base,height,time,shine) {
+    ctx.save();
+    ctx.strokeStyle='#ffe7af'; ctx.globalAlpha=shine*.71;
+    ctx.lineWidth=.94; ctx.setLineDash([1.12,1.05]); ctx.lineDashOffset=-time*2;
+    ctx.beginPath();
+    for (const offset of [0,Math.PI]) {
+      for (let i=0;i<=160;i++) {
+        const h=i/160, a=h*TAU*2.52+time*.19+offset, r=base*(.052+1.028*h);
+        const z=Math.cos(a), x=cx+r*Math.sin(a), y=top+height*(.065+.90*h)+r*.142*z;
+        if (i && z>0) ctx.lineTo(x,y);
+        else ctx.moveTo(x,y);
+      }
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  // [POLISH C] 用 DOM 每个字符的实际起点和基线绘制透明字模。
+  // 所有落点均为 CSS 像素，不随设备 DPR 或性能降级改变。
+  let targetsDirty=true;
+  function mapLettering() {
+    const origin=ctx.canvas.getBoundingClientRect();
+    const rect=greeting.getBoundingClientRect(), pad=9;
+    const left=rect.left-pad, top=rect.top-pad, density=2;
+    const mask=document.createElement('canvas');
+    mask.width=Math.ceil((rect.width+2*pad)*density);
+    mask.height=Math.ceil((rect.height+2*pad)*density);
+    const ink=staticContext(mask), range=document.createRange();
+    ink.scale(density,density);
+    ink.fillStyle='#fff'; ink.textBaseline='alphabetic';
+    for (const line of greeting.querySelectorAll('.title-text')) {
+      const css=getComputedStyle(line), node=line.firstChild;
+      const baseline=line.querySelector('.baseline').getBoundingClientRect().top-top;
+      ink.font=[css.fontStyle,css.fontWeight,css.fontSize,css.fontFamily].join(' ');
+      for (let i=0;i<node.length;i++) {
+        if (node.data[i]===' ') continue;
+        range.setStart(node,i); range.setEnd(node,i+1);
+        ink.fillText(node.data[i],range.getBoundingClientRect().left-left,baseline);
+      }
+    }
+    const w=mask.width, h=mask.height, rgba=ink.getImageData(0,0,w,h).data;
+    const points=[], rand=seeded(2712);
+    for(let i=0;i<w*h;i++) {
+      const a=i*4+3;
+      if (rgba[a]<86) continue;
+      // 让边缘略密，保留逗号、斜体下伸部和细衬线。
+      const edge=rgba[a-4]<86 || rgba[a+4]<86 || rgba[a-4*w]<86 || rgba[a+4*w]<86;
+      if (edge || rand()<.58) points.push(i);
+    }
+    if (!points.length) points.push(Math.floor(h/2)*w+Math.floor(w/2));
+    const box=postcard.getBoundingClientRect(), cx=box.left+box.width/2-origin.left;
+    const cy=box.top+box.height/2-origin.top;
+    const rx=Math.min(.478*W,Math.max(.37*W,.49*H),.65*H);
+    const ry=Math.min(.317*H,Math.max(.242*H,box.height*.79));
+    const letters=Math.round(particles.length*.60);
+    // 分层均匀采样，再打乱顺序，让树上每个位置都能飞向两行字。
+    const slots=Array.from({length:letters},(_,i)=>points[Math.floor((i+rand())*points.length/letters)]);
+    for(let i=letters-1;i>0;i--) {
+      const j=Math.floor(rand()*(i+1));
+      [slots[i],slots[j]]=[slots[j],slots[i]];
+    }
+    for(let i=0;i<particles.length;i++) {
+      const p=particles[i], letter=i%5<3;
+      const speck=rand(), phase=rand()*TAU;
+      let x,y;
+      if (letter) {
+        const pixel=slots.pop();
+        x=left-origin.left+(pixel%w+.5)/density;
+        y=top-origin.top+(Math.floor(pixel/w)+.5)/density;
+      } else {
+        const a=rand()*TAU;
+        const orbit=.98+(rand()+rand()+rand()-1.5)*.39+.07*Math.sin(3*a);
+        x=cx+Math.cos(a)*Math.min(W*.48,rx*orbit);
+        y=cy+ry*(Math.sin(a)*orbit+.085*Math.cos(a*3+.4));
+        y=Math.max(H*.036,Math.min(H*.72,y));
+      }
+      p.destination={x,y,letter,phase,speck,star:rand()<(letter?.037:.063)};
+    }
+    targetsDirty=false;
+  }
+  function driftLight(p,time,settle) {
+    const d=p.destination;
+    const a=d.phase+time*(.22+.17*p.travel);
+    const breath=.5+.5*Math.sin(time*(.84+.57*p.travel)+p.phase);
+    const still=reduceMotion.matches;
+    const orbit=d.letter ? (d.star?3.2:1.15)*settle : Math.min(9,unit*.013);
+    const x=d.x+Math.cos(a)*orbit, y=d.y+Math.sin(a*1.36)*orbit;
+    if (d.letter) {
+      const shimmer=(.18+.82*breath)*settle;
+      if (d.star && !still) {
+        ctx.globalAlpha=.48*shimmer;
+        sparkle(ctx,x,y,1.65+2.8*breath,colors[0]);
+      }
+      if (d.speck>.54 && !still) light(x,y,.45+.55*d.speck,1,.19*shimmer);
+    } else {
+      const r=(.41+1.14*d.speck**3)*Math.min(1.3,Math.max(.66,H/825));
+      const quiet=Math.abs(x-W*.5)<Math.min(W*.34,H*.32) && Math.abs(y-H*.395)<H*.185;
+      const alpha=(.22+.64*breath)*(.43+.57*d.speck)*(quiet?.27:1);
+      light(x,y,r,p.travel<.5?1:3,alpha*settle);
+      if (d.star && breath>.4) {
+        ctx.globalAlpha=alpha*settle;
+        sparkle(ctx,x,y,1.3+3.8*breath,colors[1]);
+      }
+    }
+  }
+  function sendDust(p,x,y,size,alpha,wind,gather,handoff,time) {
+    const d=p.destination;
+    // 顶星和枝叶失去约束后，沿柔和的弧线被风卷起，再汇入文字或环绕四周。
+    const angle=p.phase+wind*1.52+gather*.83;
+    const r=wind*unit*(.036+p.travel*.112);
+    x+=r*Math.cos(angle)+wind*unit*.025;
+    y+=r*.49*Math.sin(angle)-wind*unit*(.092+.059*d.speck);
+    // 收拢最后一段的余摆，字形在 HTML 开始显现时就已清楚可辨。
+    if (d.letter) {
+      const rest=1-gather;
+      gather=1-rest*easeInOutCubic(clamp(rest/.48));
+    }
+    const flutter=Math.sin(gather*Math.PI)*unit*.045;
+    const tx=mix(x,d.x,gather)+Math.sin(angle+1.4)*flutter;
+    const ty=mix(y,d.y,gather)-flutter*d.speck;
+    const glowSize=mix(size,.52+d.speck*.76,wind);
+    const strength=mix(alpha,.57+.4*d.speck,wind)*(1-handoff);
+    if (strength>.003) light(tx,ty,glowSize,wind<.36?p.tone:p.travel<.48?1:3,strength);
+    if (handoff>0) driftLight(p,time,handoff);
+  }
+
+  function drawTree(elapsed,time) {
+    const opened=state===3;
+    const age=opened && reduceMotion.matches ? 2.04 : elapsed-revealTime;
+    const released=age>=.08;
+    const wind=1-(1-clamp((age-.08)/.45))**2;
+    const arrival=clamp((age-.53)/1.5), gatherText=easeInOutCubic(arrival);
+    const handoff=easeInOutCubic(clamp((arrival-.75)/.25));
+    if (opened && targetsDirty) mapLettering();
+    if (opened && greeting.style.opacity!==String(handoff)) greeting.style.opacity=String(handoff);
+    if (arrival>=1) {
+      for(const p of particles) driftLight(p,time,1);
+      ctx.globalAlpha=1;
+      return;
+    }
+    const t=elapsed*1.9/morphDuration;
+    const expand=1-(1-clamp(t/.4))**2, gather=easeInOutCubic(clamp((t-.4)/1.5));
+    const shine=clamp((t-1.35)/.72)*(1-wind);
+    // 树脚不变，手机单独限制螺旋的最外缘，避免旋转时切到屏边。
+    const foot=H*.761, height=H*(W<H?.596:.674);
+    const cx=W*.5, top=foot-height, base=Math.min(height*.414,W*.434);
+    const b=letterBox, scale=Math.max(.48,Math.min(1.28,height/418));
+    const spin=time*.129, fade=clamp(t/.21), tint=palette[Math.round(16*clamp((t-.26)/1.16))];
+    if (shine) {
+      treeMist();
+      ctx.globalAlpha=shine*(.96+.04*Math.sin(time*1.12));
+      ctx.drawImage(heart,cx-base*1.23,top,base*2.46,height*640/580);
+    }
+    function point(p,front) {
+      const angle=p.theta+(p.spiral?time*.19:spin), z=Math.cos(angle);
+      if (p.spiral && (z>=0)!==front) return;
+      const depth=.5+.5*z, radius=base*p.radius, sine=Math.sin(angle);
+      let x=cx+sine*radius, y=top+height*p.t+z*radius*(p.spiral?.142:.092);
+      // 沿用原来的 0.4 秒向外扩散和 1.5 秒聚合，新增粒子在聚合时才显现。
+      if (gather<1) {
+        const ox=p.x*b.w*W, oy=p.y*b.h*H;
+        const d=Math.hypot(ox,oy)+expand*(.04+p.travel*.14)*unit;
+        const a=Math.atan2(oy,ox)+expand*.42+gather*1.12;
+        x=mix((b.x+b.w*.5)*W+d*Math.cos(a),x,gather);
+        y=mix((b.y+b.h*.5)*H+d*Math.sin(a),y,gather);
+      }
+      const pulse=.5+.5*Math.sin(time*(p.pulse||1.37)+p.phase);
+      const flicker=p.dust?.93+.07*pulse:.64+.36*pulse;
+      const near=p.spiral ? (front?.83+depth*.57:.2+depth*.36) : .45+.84*depth;
+      const minRadius=p.spiral?.30:.35;
+      const size=mix(1.42,mix(minRadius,p.size,.70+.30*depth),gather);
+      const contact=clamp((foot-y)/(.038*height)+.62);
+      const alpha=fade*mix(.85,near*flicker*contact,gather)*(p.extra?gather:1);
+      if (released) {
+        sendDust(p,x,y,size,alpha,wind,gatherText,handoff,time);
+        return;
+      }
+      if (gather<1) {
+        light(x,y,size,tint[p.wax?1:0][p.tone],alpha);
+        return;
+      }
+      // 稳定树景只画亚像素核心，远侧用亮度与尺寸表现景深。
+      ctx.globalAlpha=clamp(alpha);
+      ctx.fillStyle=cores[p.tone];
+      ctx.fillRect(x-size,y-size,2*size,2*size);
+      if (p.flash) {
+        light(x,y,.56+.52*depth+.30*pulse,137,alpha*shine*(.42+.62*pulse));
+      } else if (p.spiral && front) {
+        // 金沙沿螺线切向排成细丝，粒子之间留出透光的间隙。
+        const step=48/particles.length;
+        const dx=radius*z*step, dy=(height*.057-radius*sine*.142)*step;
+        const r=size*.70;
+        ctx.globalAlpha=clamp(alpha*shine*.69);
+        ctx.fillRect(x-dx-r,y-dy-r,r*2,r*2);
+        if (!compact) ctx.fillRect(x-2*dx-r,y-2*dy-r,r*1.6,r*1.6);
+      }
+    }
+    for(const p of ribbons) point(p,false);
+    for(const p of branches) point(p);
+    if (shine) goldThread(cx,top,base,height,time,shine);
+    for(const p of ribbons) point(p,true);
+    ctx.globalAlpha=1;
+    if (shine) topStar(cx,top,scale*(21+.75*Math.sin(time*1.8)),shine,time);
+  }
+  function skyLights(time,fade) {
+    ctx.fillStyle=colors[1];
+    for (const p of motes) {
+      const a=p.phase+time*.24;
+      ctx.globalAlpha=fade*(.18+.11*Math.sin(a*2));
+      ctx.fillRect(p.x+Math.cos(a)*8,p.y+Math.sin(a*.8)*11,p.size,p.size);
+    }
+    for(const p of stars) {
+      const twinkle=.64+.31*Math.sin(p.phase+time*p.rate);
+      light(p.x,p.y,p.r,p.gold?1:0,fade*twinkle);
+      if (p.bright) sparkle(ctx,p.x,p.y,p.r*(2.86+twinkle*2),colors[p.gold?1:0]);
+    }
+    if (time>=nextMeteor) {
+      const dir=Math.random()>.5?1:-1;
+      meteor={start:time,dir,x:W*(dir===1?.07+Math.random()*.29:.64+Math.random()*.29),
+        y:H*(.045+.21*Math.random())};
+      nextMeteor=time+14+Math.random()*8;
+    }
+    if (meteor) {
+      const f=(time-meteor.start)/1.09;
+      if (f>=1) meteor=null;
+      else {
+        const x=meteor.x+meteor.dir*f*unit*.234, y=meteor.y+f*unit*.104;
+        const trail=unit*.103, dx=meteor.dir*trail;
+        const g=ctx.createLinearGradient(x-dx,y-trail*.445,x,y);
+        g.addColorStop(0,'#eff6ff00'); g.addColorStop(1,'#fff8e7bb');
+        ctx.globalAlpha=Math.sin(f*Math.PI)*.77;
+        ctx.beginPath(); ctx.moveTo(x-dx,y-trail*.445); ctx.lineTo(x,y);
+        ctx.strokeStyle=g; ctx.lineWidth=.91; ctx.stroke();
+        light(x,y,1.1,0,ctx.globalAlpha);
+      }
+    }
+    for (const p of ice) {
+      const pulse=(.5+.5*Math.sin(time*1.43+p.phase))**5;
+      if (pulse<.06) continue;
+      ctx.globalAlpha=fade*pulse*.54;
+      sparkle(ctx,p.x,p.y,p.r,'#cce3fb');
+    }
+    ctx.globalAlpha=1;
+  }
+  function drawSnow(time,fade,near) {
+    for (const p of snow) {
+      if (near!==(p.layer===2)) continue;
+      const y=(p.y+time*p.speed)%(H+28)-14;
+      const x=p.x+Math.sin(time*.5+p.phase)*p.drift+Math.sin(time*.23+y*.005)*10;
+      const alpha=p.alpha*fade*clamp((H-y)/(.23*H));
+      if (near) light(x,y,p.r,132,alpha);
+      else {
+        ctx.globalAlpha=alpha;
+        ctx.beginPath(); ctx.arc(x,y,p.r,0,TAU); ctx.fillStyle='#f9f9f2'; ctx.fill();
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+  function reflection(age) {
+    if (age<=.12 || !mouth) return;
+    const {x,y,width:w}=mouth;
+    ctx.globalAlpha=clamp((age-.12)/.43)*(.89+.11*Math.cos(age*2));
+    glow(ctx,x,y+.36*w,w*1.72,w*.49,'#fda44440');
+    glow(ctx,x,y+.385*w,w*1.17,w*.305,'#ffbd6388');
+    glow(ctx,x,y+.397*w,w*.72,w*.145,'#ffe3a8a3');
+    ctx.globalAlpha=1;
+  }
+  function frame(now) {
+    if (document.hidden) return;
+    const elapsed=Math.max(0,(now-startTime)/1000);
+    const time=reduceMotion.matches?0:elapsed;
+    frameBudget(now,elapsed);
+    ctx.clearRect(0,0,W,H);
+    const night=clamp(elapsed/1.55);
+    skyLights(time,night);
+    drawSnow(time,night,false);
+    drawTree(elapsed,time);
+    reflection(elapsed-revealTime);
+    drawSnow(time,night,true);
+    if (isTransitioning && state===2 && elapsed>=morphDuration) {
+      paper.hidden=true;
+      isTransitioning=false;
+      if (hooks.gift) hooks.gift();
+    }
+    if (hooks.burst) hooks.burst(elapsed-revealTime);
+    if (!reduceMotion.matches || elapsed<morphDuration+.15 || (state===3 && elapsed-revealTime<2.6)) {
+      frameId=requestAnimationFrame(frame);
+    }
+  }
+  function refresh() {
+    cancelAnimationFrame(frameId);
+    if (!document.hidden && state>1) frameId=requestAnimationFrame(frame);
+  }
+  hooks.night = rect => {
+    prepareLights();
+    filmGrain();
+    resizeNight();
+    seedLights(rect);
+    startTime=performance.now();
+    document.querySelector('meta[name=theme-color]').content='#040811';
+    refresh();
+  };
+  document.addEventListener('visibilitychange',refresh);
+  // 浏览器恢复 Canvas 后会清空像素、重置缩放，重建缓存并保留当前交互进度。
+  let restoreId;
+  for (const surface of [ctx.canvas,land.canvas,heart,atlas]) {
+    surface.addEventListener('contextrestored',()=>{
+      cancelAnimationFrame(restoreId);
+      restoreId=requestAnimationFrame(()=>{
+        palette=[]; heart.width=1;
+        prepareLights();
+        if (state>1) hooks.resize();
+      });
+    });
+  }
+
+  // [ANCHOR: JS_STEP3_INTERACTION]
+  const gift=$('gift'), postcard=$('postcard'), greeting=$('greeting');
+  if (document.fonts) document.fonts.ready.then(()=>{ targetsDirty=true; if (state===3) refresh() });
+  let sparks=[], mouth;
+  hooks.layout = ()=>{
+    targetsDirty=true;
+    const box=$('parcel');
+    mouth={x:W/2,y:gift.offsetTop+box.offsetTop+box.offsetHeight*.50,width:box.offsetWidth};
+  };
+  if (window.ResizeObserver) {
+    const layoutObserver=new ResizeObserver(()=>{
+      if (state>1) { hooks.layout(); if (reduceMotion.matches) refresh() }
+    });
+    layoutObserver.observe(postcard);
+    layoutObserver.observe(greeting);
+    layoutObserver.observe($('parcel'));
+  }
+  hooks.gift = ()=>{
+    gift.disabled=false;
+    gift.classList.add('ready');
+  };
+  gift.addEventListener('click',()=>{
+    if (state!==2 || isTransitioning) return;
+    isTransitioning=true;
+    gift.disabled=true;
+    if (hooks.chime) hooks.chime(.12);
+    hooks.layout();
+    revealTime=(performance.now()-startTime)/1000;
+    setStep(3);
+    postcard.removeAttribute('aria-hidden');
+    $('signature').removeAttribute('aria-hidden');
+    const rand=seeded(312);
+    sparks=Array.from({length:reduceMotion.matches ? 0 : 34},(_,i)=>({
+      x:rand()*.48-.24, dx:(rand()-.5)*2.23, dy:.54+rand()*1.46,
+      r:1.4+rand()*1.64, life:1.1+rand()*.98, star:i%4===0, delay:rand()*.104
+    }));
+    refresh();
+    setTimeout(()=>{ isTransitioning=false },reduceMotion.matches?470:2030);
+  });
+  hooks.burst = age=>{
+    if (age<.12 || age>2.36 || !sparks.length) return;
+    const {x,y,width}=mouth;
+    for (const p of sparks) {
+      const t=(age-.12-p.delay)/p.life;
+      if (t<0 || t>1) continue;
+      const dx=x+width*(p.x+p.dx*(1-(1-t)**2));
+      const dy=y-width*(p.dy*(1-(1-t)**3)-t*t*.35);
+      const r=p.r*(1-.47*t), alpha=1-t*t;
+      light(dx,dy,r,136,alpha);
+      if (p.star) sparkle(ctx,dx,dy,r*3.6,'#FFF8E7');
+    }
+    ctx.globalAlpha=1;
+  };
+
+  // [ANCHOR: JS_AUDIO_ENGINE]
+  // [UPGRADE D] 来信原谱整体升高一个八度，拍点、时值与力度保持不变。
+  const MUSIC_BOX_BPM = 71;
+  const MUSIC_BOX_LOOP_BEATS = 32;
+  // 格式: [拍点beat, 音名note, 持续拍数dur, 力度vel]
+  const MUSIC_BOX_SCORE = [
+    // Bar 1: Bbmaj7
+    [0.0, 'Bb4', 3.5, 0.42], [1.5, 'F5', 2.0, 0.32], [3.0, 'D5', 1.5, 0.30],
+    [0.0, 'A5', 1.4, 0.72], [1.0, 'G5', 0.8, 0.58], [1.5, 'A5', 1.0, 0.66], [2.0, 'D6', 2.2, 0.80], [3.5, 'C6', 1.0, 0.60],
+    // Bar 2: Cadd9
+    [4.0, 'C5', 3.5, 0.42], [5.5, 'G5', 2.0, 0.32], [7.0, 'E5', 1.5, 0.28],
+    [4.0, 'A5', 1.4, 0.72], [5.0, 'G5', 0.8, 0.60], [5.5, 'A5', 1.0, 0.66], [6.0, 'C6', 2.4, 0.78],
+    // Bar 3: Dm7
+    [8.0, 'D5', 3.5, 0.42], [9.5, 'A5', 2.0, 0.32], [11.0, 'F5', 1.5, 0.30],
+    [8.0, 'D6', 1.4, 0.76], [9.0, 'C6', 0.8, 0.62], [9.5, 'D6', 1.0, 0.68], [10.0, 'F6', 2.2, 0.82], [11.5, 'D6', 1.0, 0.62],
+    // Bar 4: Am7
+    [12.0, 'A4', 3.5, 0.40], [13.5, 'E5', 2.0, 0.30], [15.0, 'G5', 1.5, 0.28],
+    [12.0, 'C6', 2.2, 0.74], [14.0, 'A5', 1.4, 0.64], [15.0, 'G5', 1.4, 0.56],
+    // Bar 5: Bbmaj7 (lift)
+    [16.0, 'Bb4', 3.5, 0.42], [17.5, 'F5', 2.0, 0.32], [19.0, 'D5', 1.5, 0.30],
+    [16.0, 'F6', 1.4, 0.78], [17.0, 'D6', 0.8, 0.64], [17.5, 'F6', 1.0, 0.70], [18.0, 'G6', 2.2, 0.82], [19.5, 'F6', 1.0, 0.64],
+    // Bar 6: Cadd9
+    [20.0, 'C5', 3.5, 0.42], [21.5, 'G5', 2.0, 0.32], [23.0, 'E5', 1.5, 0.30],
+    [20.0, 'E6', 1.6, 0.74], [21.5, 'D6', 1.0, 0.64], [22.0, 'C6', 2.2, 0.76], [23.5, 'G5', 1.0, 0.56],
+    // Bar 7: Gm7 -> C7sus4
+    [24.0, 'G4', 2.2, 0.40], [25.0, 'D5', 1.5, 0.32], [26.0, 'C5', 2.2, 0.40], [27.0, 'G5', 1.5, 0.32],
+    [24.0, 'A5', 1.2, 0.70], [25.0, 'Bb5', 1.2, 0.68], [26.0, 'C6', 1.4, 0.74], [27.0, 'D6', 1.4, 0.72],
+    // Bar 8: Fmaj7 (resolve)
+    [28.0, 'F4', 3.8, 0.42], [29.0, 'C5', 2.8, 0.32], [30.0, 'A5', 2.2, 0.30],
+    [28.0, 'C6', 2.6, 0.76], [30.5, 'A5', 1.8, 0.60]
+  ];
+  const sound=$('sound'), notes=MUSIC_BOX_SCORE.slice().sort((a,b)=>a[0]-b[0]);
+  const beatSeconds=60/MUSIC_BOX_BPM;
+  let ac, master, boxIn, pinBuffer, scoreLevel;
+  let muted=false, paused=false, scorePlaying=false;
+  let pauseTimer, scheduler, loopStart, cursor=0;
+
+  function gainNode(to,value) {
+    const node=ac.createGain();
+    node.gain.value=value; node.connect(to);
+    return node;
+  }
+  function fade(node,value,seconds) {
+    const g=node.gain, now=ac.currentTime, initial=g.value;
+    if (typeof g.cancelAndHoldAtTime==='function') g.cancelAndHoldAtTime(now);
+    else g.cancelScheduledValues(now);
+    g.setValueAtTime(initial,now);
+    g.linearRampToValueAtTime(value,now+seconds);
+  }
+  function resonance(type,hz,q,gain) {
+    const node=ac.createBiquadFilter();
+    node.type=type; node.frequency.value=hz;
+    if (q!==undefined) node.Q.value=q;
+    if (gain!==undefined) node.gain.value=gain;
+    return node;
+  }
+  // 两个声道使用互不相同的扩散尾音，按能量归一，采样率变化时保持干湿比例。
+  function winterRoom() {
+    const rate=ac.sampleRate, length=Math.round(rate*1.8);
+    const impulse=ac.createBuffer(2,length,rate), rand=seeded(71224);
+    for(let channel=0;channel<2;channel++) {
+      const samples=impulse.getChannelData(channel);
+      let energy=0;
+      for(let i=0;i<length;i++) {
+        const t=i/length, envelope=Math.min(1,i/(rate*.002))*(1-t)*Math.exp(-5*t);
+        samples[i]=(rand()*2-1)*envelope;
+        energy+=samples[i]*samples[i];
+      }
+      const scale=1/Math.sqrt(energy);
+      for(let i=0;i<length;i++) samples[i]*=scale;
+    }
+    return impulse;
+  }
+  function setupAudio() {
+    master=gainNode(ac.destination,1);
+    const keys=gainNode(master,.28);
+    boxIn=resonance('highpass',300);
+    scoreLevel=gainNode(boxIn,0);
+    const body=resonance('peaking',1100,1.2,2.5);
+    const sheen=resonance('highshelf',5500,undefined,2);
+    boxIn.connect(body); body.connect(sheen);
+    const room=ac.createConvolver();
+    room.normalize=false;
+    room.buffer=winterRoom();
+    sheen.connect(gainNode(keys,.72));
+    sheen.connect(room); room.connect(gainNode(keys,.28));
+
+    // 复用 4ms 的拨针噪声，每个击发单独控制包络。
+    pinBuffer=ac.createBuffer(1,Math.ceil(ac.sampleRate*.004),ac.sampleRate);
+    const pin=pinBuffer.getChannelData(0), rand=seeded(5200);
+    for(let i=0;i<pin.length;i++) pin[i]=rand()*2-1;
+  }
+  function frequency(name) {
+    const semitone={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[name[0]]-(name[1]==='b'?1:0);
+    return 440*2**((12*(1+Number(name.slice(-1)))+semitone-69)/12);
+  }
+  function playMusicBoxNote(freq,time,duration,velocity,output=scoreLevel) {
+    const peak=time+.0015, tail=2.2+clamp((duration-.65)/2.55);
+    function partial(ratio,strength,end,fundamental=false) {
+      const source=ac.createOscillator(), env=gainNode(output,0);
+      source.type='sine'; source.frequency.value=freq*ratio;
+      const g=env.gain, level=velocity*strength;
+      g.setValueAtTime(0,time);
+      g.linearRampToValueAtTime(level,peak);
+      if (fundamental) g.exponentialRampToValueAtTime(level*.32,peak+.12);
+      g.exponentialRampToValueAtTime(.00002,end);
+      g.linearRampToValueAtTime(0,end+.001);
+      source.connect(env);
+      source.start(time); source.stop(end+.002);
+      source.onended=()=>{ source.disconnect(); env.disconnect() };
+    }
+    partial(1,1,peak+.12+tail,true);
+    partial(2.756,.16,peak+.14);
+    partial(6.267,.09,peak+.035);
+    partial(2,.12,peak+.45);
+
+    const pin=ac.createBufferSource(), band=resonance('bandpass',5200,1.35);
+    const tap=gainNode(output,0);
+    pin.buffer=pinBuffer;
+    tap.gain.setValueAtTime(0,time);
+    tap.gain.linearRampToValueAtTime(.025*velocity,time+.00022);
+    tap.gain.exponentialRampToValueAtTime(.00001,time+.00395);
+    tap.gain.setValueAtTime(0,time+.004);
+    pin.connect(band); band.connect(tap); pin.start(time);
+    pin.onended=()=>{ pin.disconnect(); band.disconnect(); tap.disconnect() };
+  }
+  function schedule() {
+    if (!scorePlaying || paused) return;
+    const now=ac.currentTime;
+    // 只提前排入一小段，长时间离开页面也不补播过期的音符。
+    while (loopStart+notes[cursor][0]*beatSeconds < now+.74) {
+      const [beat,note,duration,velocity]=notes[cursor++];
+      const when=loopStart+beat*beatSeconds+(Math.random()-.5)*.016;
+      if (when>=now-.035) {
+        playMusicBoxNote(frequency(note),Math.max(now+.002,when),duration*beatSeconds,velocity);
+      }
+      if (cursor===notes.length) { cursor=0; loopStart+=MUSIC_BOX_LOOP_BEATS*beatSeconds }
+    }
+  }
+  function playScore() {
+    if (scorePlaying) return;
+    scorePlaying=true; cursor=0; loopStart=ac.currentTime+.04;
+    fade(scoreLevel,1,1.2); schedule();
+    scheduler=setInterval(schedule,110);
+  }
+  // [POLISH D] 原生媒体单独播放 MP4，Web Audio 只处理弹盖和文件失败时的八音盒。
+  const bgm=$('bgm');
+  let started=false, failed=false, adjustable=false, played=false, retry=false;
+  let requestId=0, volumeFrame=0, away=false;
+  const shouldPause=()=>muted || document.hidden || away;
+  function fadeMedia(seconds) {
+    cancelAnimationFrame(volumeFrame);
+    if (!adjustable) return;
+    const start=performance.now(), from=bgm.volume;
+    function tick(now) {
+      if (failed || shouldPause() || bgm.paused) return;
+      const t=clamp((now-start)/(1000*seconds));
+      try { bgm.volume=mix(from,.55,t) }
+      catch { adjustable=false; return }
+      if (t<1) volumeFrame=requestAnimationFrame(tick);
+    }
+    volumeFrame=requestAnimationFrame(tick);
+  }
+  function stopMedia() {
+    requestId++;
+    cancelAnimationFrame(volumeFrame);
+    bgm.muted=true;
+    bgm.pause();
+    if (adjustable) {
+      try { bgm.volume=0 } catch { adjustable=false }
+    }
+  }
+  function useFallback() {
+    failed=true; retry=false;
+    stopMedia();
+    if (!started) return;
+    if (pinBuffer && !shouldPause()) playScore();
+    else if (!pinBuffer) sound.disabled=true;
+  }
+  function playMedia() {
+    if (!started || shouldPause()) return;
+    if (failed || bgm.error) { useFallback(); return }
+    const id=++requestId;
+    bgm.muted=false;
+    retry=false;
+    function rejected(error) {
+      if (id!==requestId || failed || shouldPause()) return;
+      if (error && error.name==='NotAllowedError' && played) {
+        retry=true; // 后台返回若被浏览器拦截，下一次点击重试。
+      } else useFallback();
+    }
+    try {
+      const play=bgm.play();
+      if (play && play.catch) play.catch(rejected);
+    } catch (error) { rejected(error) }
+  }
+  bgm.addEventListener('error',useFallback);
+  bgm.addEventListener('playing',()=>{
+    if (!started || failed || shouldPause()) { stopMedia(); return }
+    fadeMedia(played?.38:1.2);
+    played=true;
+  });
+  function resumeContext() {
+    if (ac && ac.state!=='running') ac.resume().catch(()=>{});
+  }
+  hooks.audio=()=>{
+    // 同一点击内完成两种音源的激活，不等待加载事件或异步操作。
+    started=true;
+    sound.disabled=false;
+    try { bgm.volume=0; adjustable=bgm.volume===0 } catch { adjustable=false }
+    playMedia();
+    try {
+      const Context=window.AudioContext || window.webkitAudioContext;
+      if (Context) {
+        ac=new Context();
+        resumeContext();
+        setupAudio();
+      }
+    } catch { pinBuffer=null }
+    if (failed) {
+      sound.disabled=!pinBuffer;
+      if (pinBuffer && !shouldPause()) playScore();
+    }
+  };
+  hooks.chime=delay=>{
+    if (!ac || !pinBuffer || shouldPause()) return;
+    resumeContext();
+    const start=ac.currentTime+delay;
+    ['F5','A5','C6','F6','A6'].forEach((name,i)=>{
+      playMusicBoxNote(frequency(name),start+i*.065,.96,.31-i*.018,boxIn);
+    });
+  };
+  function syncSound() {
+    if (!started) return;
+    clearTimeout(pauseTimer);
+    paused=shouldPause();
+    if (paused) {
+      // iOS 可能忽略 volume 写入，静音与暂停始终走原生属性和方法。
+      stopMedia();
+      if (master) {
+        fade(master,0,.13);
+        pauseTimer=setTimeout(()=>{ if (paused) ac.suspend().catch(()=>{}) },155);
+      }
+    } else {
+      if (!failed && bgm.paused) playMedia();
+      if (!master) return;
+      resumeContext();
+      if (failed && pinBuffer && !scorePlaying) playScore();
+      schedule(); fade(master,1,.32);
+    }
+  }
+  sound.addEventListener('click',()=>{
+    muted=!muted;
+    sound.setAttribute('aria-pressed',String(muted));
+    syncSound();
+  });
+  document.addEventListener('visibilitychange',syncSound);
+  window.addEventListener('pagehide',()=>{ away=true; syncSound() });
+  window.addEventListener('pageshow',()=>{ away=false; syncSound() });
+  function resumeOnGesture() {
+    if (!started || shouldPause()) return;
+    resumeContext();
+    if (retry) playMedia();
+  }
+  document.addEventListener('WeixinJSBridgeReady',resumeOnGesture);
+  document.addEventListener('click',resumeOnGesture,true);
+})();
+</script>
+</body>
+</html>
